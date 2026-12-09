@@ -1,4 +1,9 @@
 import mongoose, { Schema, Document } from "mongoose";
+import {
+  defaultPortfolioDesign,
+  PortfolioDesign,
+  portfolioDesigns,
+} from "../utils/portfolioDesigns";
 
 interface Social {
   platform: string;
@@ -13,14 +18,13 @@ interface Position {
   startedAt: {
     month: string;
     year: string;
-},
+  };
   endedAt: {
     month: string;
     year: string;
-},
-description: string;
+  };
+  description: string;
 }
-
 
 interface Education {
   title: string;
@@ -29,7 +33,6 @@ interface Education {
   endedAtYear: string;
   description: string;
 }
-
 
 interface Service {
   name: string;
@@ -45,55 +48,66 @@ interface Service {
 }
 
 interface IProfile extends Document {
+  activeDesign: PortfolioDesign;
   name: string;
   description: string;
   skills: object;
   location: string;
+  responseEmail: string;
+  responseEmailVerified: boolean;
+  pendingResponseEmail: string;
+  responseEmailVerificationCodeHash: string;
+  responseEmailVerificationExpiresAt: Date;
+  responseEmailVerificationAttempts: number;
   userName: string;
   social: Social[];
   image: string;
+  imageId: string;
   about: string;
-  positions: Position[],
-  educationRecords: Education[],
-  services: Service[]
+  positions: Position[];
+  educationRecords: Education[];
+  services: Service[];
 }
 
-
 const socialSchema = new Schema<Social>({
-    platform: { type: String},
-    link: { type: String },
+  platform: { type: String },
+  link: { type: String },
 });
 
 const positionSchema = new Schema<Position>({
-    title: { type: String},
-    company: { type: String },
-    location: { type: String },
-    isCurrentPosition: {type: Boolean},
-    startedAt: {type: Object},
-    endedAt: {type: Object},
-    description: {type: String}
+  title: { type: String },
+  company: { type: String },
+  location: { type: String },
+  isCurrentPosition: { type: Boolean },
+  startedAt: { type: Object },
+  endedAt: { type: Object },
+  description: { type: String },
 });
 
 const educationSchema = new Schema<Education>({
-    title: { type: String},
-    location: { type: String },
-    startedAtYear: {type: String},
-    endedAtYear: {type: String},
-    description: {type: String}
+  title: { type: String },
+  location: { type: String },
+  startedAtYear: { type: String },
+  endedAtYear: { type: String },
+  description: { type: String },
 });
 
 const serviceSchema = new Schema<Service>({
-    name: { type: String},
-    feeType: { type: String },
-    fixedCost: {type: Object},
-    skills: { type: [String] },
-    description: {type: String},
-    deliverables: {type: String}
+  name: { type: String },
+  feeType: { type: String },
+  fixedCost: { type: Object },
+  skills: { type: [String] },
+  description: { type: String },
+  deliverables: { type: String },
 });
-
 
 const profileSchema = new Schema<IProfile>(
   {
+    activeDesign: {
+      type: String,
+      enum: [...portfolioDesigns],
+      default: defaultPortfolioDesign,
+    },
     name: {
       type: String,
       trim: true,
@@ -103,38 +117,69 @@ const profileSchema = new Schema<IProfile>(
       trim: true,
     },
     skills: {
-      type: Schema.Types.Mixed, 
+      type: Schema.Types.Mixed,
     },
     location: {
       type: String,
       trim: true,
+      default: "India",
+    },
+    responseEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
+    responseEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    pendingResponseEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
+    responseEmailVerificationCodeHash: {
+      type: String,
+      select: false,
+    },
+    responseEmailVerificationExpiresAt: {
+      type: Date,
+    },
+    responseEmailVerificationAttempts: {
+      type: Number,
+      default: 0,
     },
     userName: {
       type: String,
+      required: true,
+      unique: true,
+      trim: true,
     },
     social: { type: [socialSchema] },
     image: {
+      type: String,
+    },
+    imageId: {
       type: String,
     },
     about: {
       type: String,
     },
     positions: {
-      type: [positionSchema]
+      type: [positionSchema],
     },
     educationRecords: {
-      type: [educationSchema]
+      type: [educationSchema],
     },
     services: {
-      type: [serviceSchema]
-    }
+      type: [serviceSchema],
+    },
   },
   {
-    timestamps: true, 
-  }
+    timestamps: true,
+  },
 );
 
 const Profile = mongoose.model<IProfile>("Profile", profileSchema);
 
 export default Profile;
-
