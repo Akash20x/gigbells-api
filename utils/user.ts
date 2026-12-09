@@ -1,47 +1,36 @@
-import jwt from "jsonwebtoken";
+import { Request } from "express";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { jwtSecret } from "../config/environment";
 
-const getUserIDFromToken = (req: any) => {
-  const authHeader = req.headers.authorization;
-
-  const tokenValue = authHeader.split(' ')[1];
-
-  try {
-    const decodedToken = jwt.verify(tokenValue, process.env.JWT_SECRET as string);
-    const userId = decodedToken.sub;
-
-    return userId;
-  } catch (error) {
-
-  if (error.name === 'TokenExpiredError') {
-    return 'TokenExpired';
-  }
-
-  return null; 
-  }
-};
-
-
-interface DecodedToken {
-  sub: string; 
-  role: string; 
+export interface AuthUser {
+  userId: string;
   userName: string;
 }
 
-  const getUserNameFromToken = (req: any) => {
-    const authHeader = req.headers.authorization;
-  
-    const tokenValue = authHeader.split(' ')[1];
-  
-    try {
-      const decodedToken = jwt.verify(tokenValue, process.env.JWT_SECRET as string) as DecodedToken;
-      const userName = decodedToken.userName;
-  
-      return userName;
-    } catch (error) {
+export const getAuthFromToken = (
+  req: Pick<Request, "headers">,
+): AuthUser | null => {
+  const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+
+  if (!token) return null;
+
+  try {
+    const decoded = jwt.verify(token, jwtSecret()) as JwtPayload;
+    if (
+      typeof decoded.sub !== "string" ||
+      typeof decoded.userName !== "string"
+    ) {
       return null;
     }
-  };
-  
-  
 
-export {getUserIDFromToken, getUserNameFromToken}
+    return { userId: decoded.sub, userName: decoded.userName };
+  } catch {
+    return null;
+  }
+};
+
+export const getUserIDFromToken = (req: Pick<Request, "headers">) =>
+  getAuthFromToken(req)?.userId || null;
+
+export const getUserNameFromToken = (req: Pick<Request, "headers">) =>
+  getAuthFromToken(req)?.userName || null;
