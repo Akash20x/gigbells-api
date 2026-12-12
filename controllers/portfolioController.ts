@@ -50,6 +50,10 @@ const sanitizeCard = (card: any) => {
 
   return {
     ...card,
+    bodyPos:
+      card.bodyPos === "top" || card.bodyPos === "bottom"
+        ? card.bodyPos
+        : undefined,
     mediaKind,
     body: body.data,
     subPage: {
@@ -910,6 +914,7 @@ const addCard = async (req: Request, res: Response) => {
       size: card.size,
       opacity: card.opacity,
       body: card.body,
+      bodyPos: card.bodyPos,
       url: card.url,
       image: card.image,
       mediaKind: card.mediaKind,

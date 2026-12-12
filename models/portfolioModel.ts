@@ -10,6 +10,7 @@ interface Card {
   color: string;
   size: string;
   body: string;
+  bodyPos?: "top" | "bottom";
   opacity: number;
   url: string;
   image: string;
@@ -48,6 +49,7 @@ const cardSchema = new Schema<Card>({
   color: { type: String },
   size: { type: String },
   body: { type: String },
+  bodyPos: { type: String, enum: ["top", "bottom"] },
   opacity: { type: Number },
   url: { type: String },
   image: { type: String },
